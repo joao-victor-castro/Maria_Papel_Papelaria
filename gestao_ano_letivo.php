@@ -230,11 +230,27 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 								<form action="<?php $_SERVER['PHP_SELF'] ?>" method="post">
 									<input type="hidden" name="edit_id_ano_letivo" value="" id="edit_id_ano_letivo">
-									<div class="row">
-										<div class="col-8">
+									<div class="row" style="margin-bottom: 10px;">
+										<div class="col-12">
+											<label for="edit_nome_ano_letivo">Nome do ano letivo:</label>
 											<input type="text" name="edit_nome_ano_letivo" id="edit_nome_ano_letivo" required>
 										</div>
-										<div class="col-4">
+									</div>
+									
+									<div class="row" style="margin-bottom: 10px;">
+										<div class="col-16">
+											<label for="edit_plast">Preço da plastificação</label>
+											<input type="number" id="edit_plast" name="edit_plast" required>
+										</div>
+
+										<div class="col-16">
+											<label for="edit_plast">Preço da etiqueta</label>
+											<input type="number" id="edit_etiqueta" name="edit_etiqueta" required>
+										</div>
+									</div>
+									
+									<div class="row">
+										<div class="col-12">
 											<input type="submit" name="editar" value="editar">
 										</div>
 									</div>
