@@ -8,30 +8,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 	if (isset($_POST['editar'])) {
 		$id_ano_letivo = intval($_POST['edit_id_ano_letivo']);
 		$nome_ano_letivo = $_POST['edit_nome_ano_letivo'];
-
-		// Verifica se já existe um ano letivo com esse nome
-		$sql = "SELECT * FROM ano_letivo
-					WHERE nome_ano_letivo = ?";
-		$stmt = $conn->prepare($sql);
-		$stmt->bind_param("s", $nome_ano_letivo);
-		$resultado = $stmt->execute();
-		$rows = $stmt->get_result();
-		$rows = $rows->num_rows;
-		$stmt->close();
-
-		if ($rows > 0) {
-			echo "<script type='text/javascript'>
-						alert('Já existe um ano letivo com esse nome.');
-						window.location.replace('gestao_ano_letivo.php');
-					</script>";
-			exit();
-		}
+		$preco_etiqueta = doubleval($_POST['edit_etiqueta']);
+		$preco_plast = doubleval($_POST['edit_plast']);
 
 		$sql = "UPDATE ano_letivo
-					SET nome_ano_letivo = ?
+					SET nome_ano_letivo = ?, preco_plast = ?, preco_etiqueta = ?
 					WHERE id_ano_letivo = ?";
 		$stmt = $conn->prepare($sql);
-		$stmt->bind_param("si", $nome_ano_letivo, $id_ano_letivo);
+		$stmt->bind_param("sddi", $nome_ano_letivo, $preco_plast, $preco_etiqueta, $id_ano_letivo);
 		$resultado = $stmt->execute();
 
 		if ($resultado == false) {
@@ -41,7 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 		header('Location: ' . $_SERVER['PHP_SELF']);
 		exit();
-	} else if (isset($_POST["fechar"])) {
+	} 
+	else if (isset($_POST["fechar"])) {
 		$id_ano_letivo = $_POST["fechar_id_ano_letivo"];
 		$nome_ano_letivo = $_POST["novo_nome_ano_letivo"];
 
@@ -240,12 +225,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 									<div class="row" style="margin-bottom: 10px;">
 										<div class="col-16">
 											<label for="edit_plast">Preço da plastificação</label>
-											<input type="number" id="edit_plast" name="edit_plast" required>
+											<input type="number" id="edit_plast" name="edit_plast" step=".01" min="0" required>
 										</div>
 
 										<div class="col-16">
 											<label for="edit_plast">Preço da etiqueta</label>
-											<input type="number" id="edit_etiqueta" name="edit_etiqueta" required>
+											<input type="number" id="edit_etiqueta" name="edit_etiqueta" step=".01" min="0" required>
 										</div>
 									</div>
 									
@@ -331,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 									foreach ($linhas as $linha) { ?>
 										<tr>
 											<td id="id_ano_letivo"><?= $linha['id_ano_letivo'] ?></td>
-											<td id="nome_ano_letivo_<?= $linha['id_ano_letivo'] ?>"><?= $linha['nome_ano_letivo'] ?></td>
+											<td id="nome_ano_letivo_<?= $linha['id_ano_letivo'] ?>" data-plast="<?= $linha['preco_plast'] ?>" data-etiqueta="<?= $linha['preco_etiqueta'] ?>"><?= $linha['nome_ano_letivo'] ?></td>
 											<td id="enc_ano_letivo"><?= $linha["enc_ano_letivo"] ?></td>
 											<td>
 												<?php
@@ -410,10 +395,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 		function editar(id) {
 			// Popula o modal
-			const nome_editora = document.getElementById(`nome_ano_letivo_${id}`).innerText;
+			const ano = document.getElementById(`nome_ano_letivo_${id}`);
 
 			document.getElementById('edit_id_ano_letivo').value = id;
-			document.getElementById('edit_nome_ano_letivo').value = nome_editora;
+			document.getElementById('edit_nome_ano_letivo').value = ano.innerText;
+			document.getElementById('edit_plast').value = ano.dataset.plast;
+			document.getElementById('edit_etiqueta').value = ano.dataset.etiqueta;
 
 			const modal = document.getElementById('modal-gestao');
 			modal.style.display = 'flex';
