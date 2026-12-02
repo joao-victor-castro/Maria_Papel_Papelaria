@@ -138,11 +138,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 			// criar novo ano letivo
 			$stmt_novo_ano = $conn->prepare(
-				"INSERT INTO ano_letivo (nome_ano_letivo, ano_letivo_ativo)
-                    VALUES (?,?)"
+				"INSERT INTO ano_letivo (nome_ano_letivo, ano_letivo_ativo, preco_plast, preco_etiqueta)
+                    VALUES (?,?, ?, ?)"
 			);
 			$ativo = 1;
-			$stmt_novo_ano->bind_param("si", $nome_ano_letivo, $ativo);
+			$preco_etiqueta = doubleval($_POST['preco_etiqueta']);
+			$preco_plast = doubleval($_POST['preco_plast']);
+			$stmt_novo_ano->bind_param("sidd", $nome_ano_letivo, $ativo, $preco_plast, $preco_etiqueta);
 			$stmt_novo_ano->execute();
 
 
@@ -259,10 +261,22 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 									<form action="<?php $_SERVER['PHP_SELF'] ?>" method="post">
 										<input type="hidden" name="fechar_id_ano_letivo" value="" id="fechar_id_ano_letivo">
 										<div class="row">
+
 											<div class="col-12" style="margin-bottom: 10px;">
 												<label for="novo_nome_ano_letivo">Introduza o nome do novo ano letivo:</label>
 												<input type="text" name="novo_nome_ano_letivo" id="novo_nome_ano_letivo" required>
 											</div>
+
+											<div class="col-4" style="margin-bottom: 10px;">
+												<label for="preco_plast">Preço das plastificações:</label>
+												<input type="number" name="preco_plast" id="preco_plast" min="0" step=".01" required>
+											</div>
+
+											<div class="col-4" style="margin-bottom: 10px;">
+												<label for="preco_etiqueta">Preço das etiquetas:</label>
+												<input type="number" name="preco_etiqueta" id="preco_etiqueta" min="0" step=".01" required>
+											</div>
+
 											<div class="col-6 col-12-small">
 												<input type="submit" name="fechar" value="Fechar e criar novo ano letivo">
 											</div>
