@@ -8,30 +8,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 	if (isset($_POST['editar'])) {
 		$id_ano_letivo = intval($_POST['edit_id_ano_letivo']);
 		$nome_ano_letivo = $_POST['edit_nome_ano_letivo'];
-
-		// Verifica se já existe um ano letivo com esse nome
-		$sql = "SELECT * FROM ano_letivo
-					WHERE nome_ano_letivo = ?";
-		$stmt = $conn->prepare($sql);
-		$stmt->bind_param("s", $nome_ano_letivo);
-		$resultado = $stmt->execute();
-		$rows = $stmt->get_result();
-		$rows = $rows->num_rows;
-		$stmt->close();
-
-		if ($rows > 0) {
-			echo "<script type='text/javascript'>
-						alert('Já existe um ano letivo com esse nome.');
-						window.location.replace('gestao_ano_letivo.php');
-					</script>";
-			exit();
-		}
+		$preco_etiqueta = doubleval($_POST['edit_etiqueta']);
+		$preco_plast = doubleval($_POST['edit_plast']);
 
 		$sql = "UPDATE ano_letivo
-					SET nome_ano_letivo = ?
+					SET nome_ano_letivo = ?, preco_plast = ?, preco_etiqueta = ?
 					WHERE id_ano_letivo = ?";
 		$stmt = $conn->prepare($sql);
-		$stmt->bind_param("si", $nome_ano_letivo, $id_ano_letivo);
+		$stmt->bind_param("sddi", $nome_ano_letivo, $preco_plast, $preco_etiqueta, $id_ano_letivo);
 		$resultado = $stmt->execute();
 
 		if ($resultado == false) {
@@ -41,7 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 		header('Location: ' . $_SERVER['PHP_SELF']);
 		exit();
-	} else if (isset($_POST["fechar"])) {
+	} 
+	else if (isset($_POST["fechar"])) {
 		$id_ano_letivo = $_POST["fechar_id_ano_letivo"];
 		$nome_ano_letivo = $_POST["novo_nome_ano_letivo"];
 
@@ -153,11 +138,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 			// criar novo ano letivo
 			$stmt_novo_ano = $conn->prepare(
-				"INSERT INTO ano_letivo (nome_ano_letivo, ano_letivo_ativo)
-                    VALUES (?,?)"
+				"INSERT INTO ano_letivo (nome_ano_letivo, ano_letivo_ativo, preco_plast, preco_etiqueta)
+                    VALUES (?,?, ?, ?)"
 			);
 			$ativo = 1;
-			$stmt_novo_ano->bind_param("si", $nome_ano_letivo, $ativo);
+			$preco_etiqueta = doubleval($_POST['preco_etiqueta']);
+			$preco_plast = doubleval($_POST['preco_plast']);
+			$stmt_novo_ano->bind_param("sidd", $nome_ano_letivo, $ativo, $preco_plast, $preco_etiqueta);
 			$stmt_novo_ano->execute();
 
 
@@ -230,11 +217,27 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 								<form action="<?php $_SERVER['PHP_SELF'] ?>" method="post">
 									<input type="hidden" name="edit_id_ano_letivo" value="" id="edit_id_ano_letivo">
-									<div class="row">
-										<div class="col-8">
+									<div class="row" style="margin-bottom: 10px;">
+										<div class="col-12">
+											<label for="edit_nome_ano_letivo">Nome do ano letivo:</label>
 											<input type="text" name="edit_nome_ano_letivo" id="edit_nome_ano_letivo" required>
 										</div>
-										<div class="col-4">
+									</div>
+									
+									<div class="row" style="margin-bottom: 10px;">
+										<div class="col-16">
+											<label for="edit_plast">Preço da plastificação</label>
+											<input type="number" id="edit_plast" name="edit_plast" step=".01" min="0" required>
+										</div>
+
+										<div class="col-16">
+											<label for="edit_plast">Preço da etiqueta</label>
+											<input type="number" id="edit_etiqueta" name="edit_etiqueta" step=".01" min="0" required>
+										</div>
+									</div>
+									
+									<div class="row">
+										<div class="col-12">
 											<input type="submit" name="editar" value="editar">
 										</div>
 									</div>
@@ -258,10 +261,22 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 									<form action="<?php $_SERVER['PHP_SELF'] ?>" method="post">
 										<input type="hidden" name="fechar_id_ano_letivo" value="" id="fechar_id_ano_letivo">
 										<div class="row">
+
 											<div class="col-12" style="margin-bottom: 10px;">
 												<label for="novo_nome_ano_letivo">Introduza o nome do novo ano letivo:</label>
 												<input type="text" name="novo_nome_ano_letivo" id="novo_nome_ano_letivo" required>
 											</div>
+
+											<div class="col-4" style="margin-bottom: 10px;">
+												<label for="preco_plast">Preço das plastificações:</label>
+												<input type="number" name="preco_plast" id="preco_plast" min="0" step=".01" required>
+											</div>
+
+											<div class="col-4" style="margin-bottom: 10px;">
+												<label for="preco_etiqueta">Preço das etiquetas:</label>
+												<input type="number" name="preco_etiqueta" id="preco_etiqueta" min="0" step=".01" required>
+											</div>
+
 											<div class="col-6 col-12-small">
 												<input type="submit" name="fechar" value="Fechar e criar novo ano letivo">
 											</div>
@@ -315,7 +330,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 									foreach ($linhas as $linha) { ?>
 										<tr>
 											<td id="id_ano_letivo"><?= $linha['id_ano_letivo'] ?></td>
-											<td id="nome_ano_letivo_<?= $linha['id_ano_letivo'] ?>"><?= $linha['nome_ano_letivo'] ?></td>
+											<td id="nome_ano_letivo_<?= $linha['id_ano_letivo'] ?>" data-plast="<?= $linha['preco_plast'] ?>" data-etiqueta="<?= $linha['preco_etiqueta'] ?>"><?= $linha['nome_ano_letivo'] ?></td>
 											<td id="enc_ano_letivo"><?= $linha["enc_ano_letivo"] ?></td>
 											<td>
 												<?php
@@ -394,10 +409,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 		function editar(id) {
 			// Popula o modal
-			const nome_editora = document.getElementById(`nome_ano_letivo_${id}`).innerText;
+			const ano = document.getElementById(`nome_ano_letivo_${id}`);
 
 			document.getElementById('edit_id_ano_letivo').value = id;
-			document.getElementById('edit_nome_ano_letivo').value = nome_editora;
+			document.getElementById('edit_nome_ano_letivo').value = ano.innerText;
+			document.getElementById('edit_plast').value = ano.dataset.plast;
+			document.getElementById('edit_etiqueta').value = ano.dataset.etiqueta;
 
 			const modal = document.getElementById('modal-gestao');
 			modal.style.display = 'flex';

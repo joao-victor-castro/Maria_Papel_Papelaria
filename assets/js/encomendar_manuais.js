@@ -334,7 +334,7 @@ async function getIdEncomenda(){
 }
 
 // Função que calcula o valor total da encomenda
-function atualizarTotal(){
+async function atualizarTotal(){
     // Pega os valores de todos os campos "selecionar" marcados
     const checkboxSelecionar = document.querySelectorAll('.checkbox-selecionar:checked');
     let caucao = 0;
@@ -350,7 +350,25 @@ function atualizarTotal(){
 
         caucao += 5;
         total += parseFloat(manual.dataset.preco);
-    })
+    });
+
+    // Calcula o total das plastificações e etiquetas
+    let response = await fetch('encomendar_manuais.php', {
+        method:"post",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            "acao" : "get_precos"
+        })
+    });
+
+    let dados = await response.json();
+    let precos = dados.resultado;
+    
+    const qntd_plast = document.getElementById('qntd_plast').value;
+    total += precos.preco_plast * qntd_plast;
+
+    const qntd_etiqueta = document.getElementById('qntd_etiqueta').value;
+    total += precos.preco_etiqueta * qntd_etiqueta;
 
     document.getElementById('totalEncomenda').innerText = total.toFixed(2);
     document.getElementById('valorCaucao').innerText = caucao;
@@ -485,3 +503,8 @@ function mostrarMsg(cor, conteudo, span = 'errorMsg') {
         msg.innerText = "";
     }, 2000)
 }
+
+const quantidades = document.querySelectorAll('.quantidades');
+quantidades.forEach(campo =>{
+    campo.addEventListener('change', atualizarTotal);
+})
